@@ -36,12 +36,29 @@ test("strict schema and disabled integrations", (t) => {
     { version: 2 },
     { extra: true },
     { site: { ...config.site, secret: "x" } },
-    { mcp: { enabled: true } },
+    { invitations: { enabled: true } },
     { profiles: { public: { kind: "public", role: "x" } } },
   ]) {
     assert.equal(schema.safeParse({ ...config, ...change }).success, false);
   }
 });
+test("private A2A configuration defaults to the disabled portfolio peer", (t) => {
+  const { config } = fixture(t);
+  const expected = { enabled: false, peer: "portfolio" };
+  assert.deepEqual(config.a2a, expected);
+  const { a2a, ...base } = config;
+  assert.deepEqual(schema.parse(base).a2a, expected);
+  assert.deepEqual(schema.parse({ ...base, a2a: { enabled: false } }).a2a, expected);
+  for (const change of [
+    { mcp: { enabled: false } },
+    { a2a: { ...a2a, enabled: true } },
+    { a2a: { ...a2a, peer: "other" } },
+    { a2a: { ...a2a, extra: true } },
+  ]) {
+    assert.equal(schema.safeParse({ ...base, ...change }).success, false);
+  }
+});
+
 test("recursive overrides, ordered instructions and stable file deduplication", (t) => {
   const { p, run, root } = fixture(t);
   p.professional.model = { capabilities: { reasoning: true } };

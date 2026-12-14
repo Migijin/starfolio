@@ -54,7 +54,9 @@ export const schema = z.strictObject({
   chat: z.strictObject({ limits }),
   profiles: z.record(slug, profile),
   invitations: disabled,
-  mcp: disabled,
+  a2a: disabled
+    .extend({ peer: z.literal("portfolio").default("portfolio") })
+    .default({ enabled: false, peer: "portfolio" }),
 });
 export type Config = z.infer<typeof schema>;
 type Profile = Config["profiles"][string];

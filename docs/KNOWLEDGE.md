@@ -16,9 +16,21 @@ pnpm test
 
 The explicit option wins. Every command validates the whole tree and exits nonzero on failure. Use `pnpm --silent portfolio` for JSON stdout. Profile identifiers, relative paths, limits and capability flags are visible. Use nonsensitive slugs. Identity fields, URLs, database path, model ID, instructions and document text are hidden by default. Only use explicit content preview in a trusted terminal. Keep output private.
 
+## Private agent configuration
+
+The application accepts one declarative portfolio.yaml. Future Salt deployment can manage this file externally. Local validation and operation require no Salt installation.
+
+The optional `a2a` section defaults to the following values. Remove the obsolete `mcp` key from older files before validation.
+
+```yaml
+a2a: { enabled: false, peer: portfolio }
+```
+
+Phase 2 accepts only these values. The peer name identifies a planned private agent for personal Migi and grants no visitor profile access. Future read-only local capabilities will cover conversation analysis, engagement statistics, knowledge gap identification and approved knowledge inspection. No runtime connection settings are defined.
+
 ## Authoring
 
-Start with [the synthetic example](../examples/synthetic/portfolio.yaml). Version 1 requires all eight sections, strict keys, HTTPS site links and no YAML aliases. Keep secrets and runtime data outside the configuration. Storage and daily limits describe future settings. Integrations and tools stay disabled. Minimal reasoning is required for public access. Higher levels require an explicit reasoning capability.
+Start with [the synthetic example](../examples/synthetic/portfolio.yaml). Version 1 requires strict keys, HTTPS site links and no YAML aliases. Keep secrets and runtime data outside the configuration. Storage and daily limits describe future settings. Integrations and tools stay disabled. Minimal reasoning is required for public access. Higher levels require an explicit reasoning capability.
 
 Each profile has a globally unique lowercase slug and a required kind. The only root is public. Follow the hierarchy below. A child overrides individual model, capability and limit fields, appends instructions in ancestor order and inherits its ancestors' documents. Instructions cannot grant access. Every selected file must start with an exact approval line such as `<!-- audience: public -->`. Use the owning profile slug after audience. Approval includes all descendants.
 

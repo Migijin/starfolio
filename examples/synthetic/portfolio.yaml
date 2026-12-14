@@ -42,4 +42,4 @@ profiles:
     extends: cloudpear
     knowledge: ["employers/cloudpear/interviewers/sky/*.md"]
 invitations: { enabled: false }
-mcp: { enabled: false }
+a2a: { enabled: false, peer: portfolio }
