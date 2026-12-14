@@ -1,4 +1,5 @@
 ---
+import { newestArticles } from "../../backend/presentation";
 import Entry from "./Entry.astro";
 const { owner, title, github, linkedin, entries } = Astro.locals.portfolio;
 const resume = Astro.url.pathname.replace(/\/$/, "") === "/resume";
@@ -39,7 +40,7 @@ const groups = [
     </span>
   </header>
   {groups.map(([kind, label]) => {
-    const items = entries.filter(
+    const items = kind === "article" ? newestArticles(entries).slice(0, 3) : entries.filter(
       (e) => e.type === kind && (e.type !== "project" || e.featured),
     );
     const catalog = kind === "project" || kind === "article";
