@@ -1,0 +1,89 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Entry from "@/components/Entry.astro";
+const projects = Astro.locals.portfolio.entries.filter(
+  (e) => e.type === "project",
+);
+const categories = [...new Set(projects.flatMap((p) => p.categories))].sort();
+const technologies = [
+  ...new Set(projects.flatMap((p) => p.technologies)),
+].sort();
+const params = Astro.url.searchParams;
+const search = params.get("search")?.trim() || "";
+const category = params.get("category");
+const technology = params.get("technology");
+const results = projects.filter(
+  (p) =>
+    (!category || p.categories.includes(category)) &&
+    (!technology || p.technologies.includes(technology)) &&
+    [
+      p.title,
+      p.summary,
+      p.body,
+      p.status,
+      p.contribution,
+      ...p.categories,
+      ...p.technologies,
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(search.toLowerCase()),
+);
+---
+
+<Layout title="Projects">
+  <main class="space-y-8">
+    <h1 class="text-4xl font-semibold tracking-tighter">
+      Engineering projects
+    </h1>
+    <form role="search" class="grid sm:grid-cols-2 gap-3">
+      <input
+        class="sm:col-span-2 min-w-0 rounded-xl border p-3"
+        type="search"
+        name="search"
+        aria-label="Search projects"
+        placeholder="Search projects"
+        value={search}
+      />
+      <select
+        class="min-w-0 rounded-xl border p-3 bg-background"
+        name="category"
+        aria-label="Category"
+      >
+        <option value="">All categories</option>
+        {categories.map((c) => (
+          <option selected={category === c}>{c}</option>
+        ))}
+      </select>
+      <select
+        class="min-w-0 rounded-xl border p-3 bg-background"
+        name="technology"
+        aria-label="Technology"
+      >
+        <option value="">All technologies</option>
+        {technologies.map((t) => (
+          <option selected={technology === t}>{t}</option>
+        ))}
+      </select>
+      <div class="flex gap-4 items-center">
+        <button class="rounded-xl bg-primary text-primary-foreground py-2 px-5 cursor-pointer">
+          Filter
+        </button>
+        <a href="/projects">Reset</a>
+      </div>
+    </form>
+    {results.length ? (
+      <section class="grid sm:grid-cols-2 gap-4">
+        {results.map((entry) => (
+          <Entry {entry} mode="card" />
+        ))}
+      </section>
+    ) : (
+      <p>
+        {projects.length
+          ? "No matching projects."
+          : "No projects published yet."}
+      </p>
+    )}
+  </main>
+</Layout>

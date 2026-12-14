@@ -1,9 +1,8 @@
 ---
-export const prerender = true;
 import Layout from "../layouts/Layout.astro";
-import HomePage from "@/components/HomePage";
+import Profile from "../components/Profile.astro";
 ---
 
 <Layout>
-  <HomePage client:only="react" />
+  <Profile />
 </Layout>

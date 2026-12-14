@@ -1,4 +1,5 @@
-import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { presentation, type Entry } from "./presentation.ts";
+import fs, { lstatSync, readdirSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import {
   ConfigError,
@@ -7,7 +8,7 @@ import {
   type Resolved,
 } from "./config.ts";
 
-type Document = { source: string; body: string };
+type Document = { source: string; body: string; entry?: Entry };
 function roots(profile: Resolved) {
   const [, professional, employer, position] = profile.lineage;
   const directories = new Map([["public", "public"]]);
@@ -78,7 +79,7 @@ function documents(root: string, profile: Resolved) {
       )
         throw new ConfigError(at + ": unsafe document");
       const [header, ...lines] = new TextDecoder("utf8", { fatal: true })
-        .decode(readFileSync(full))
+        .decode(fs.readFileSync(full))
         .split(/\r?\n/);
       const body = lines.join("\n").trim();
       if (
@@ -89,7 +90,9 @@ function documents(root: string, profile: Resolved) {
         throw new ConfigError(
           at + ": missing approval, audience mismatch or empty document",
         );
-      files.set(source, { source, body });
+      const entry =
+        audience === "public" ? presentation(source, body) : undefined;
+      files.set(source, entry ? { source, body, entry } : { source, body });
     }
   }
   return [...files.values()];
@@ -131,3 +134,20 @@ export function assemble(docs: Document[], budget: number) {
   }
   return { context, bytes, budget, included, omitted };
 }
+
+// Never call the administrative load() here. It opens every profile's documents.
+export function loadPublic(file: string) {
+  const config = readConfig(file);
+  const profile = resolveProfiles(config).get("public")!;
+  const docs = documents(realpathSync(dirname(resolve(file))), profile);
+  const { owner, title, url, github, linkedin } = config.site;
+  return {
+    owner,
+    title,
+    url,
+    github,
+    linkedin,
+    entries: docs.flatMap((doc) => (doc.entry ? [doc.entry] : [])),
+  };
+}
+export type Portfolio = ReturnType<typeof loadPublic>;

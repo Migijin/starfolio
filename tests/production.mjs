@@ -26,12 +26,51 @@ async function check(path, type, pattern, status = 200) {
 const home = await check("/", "text/html", /astro-island/);
 assert.match(home, /rel="canonical"/);
 assert.match(home, /property="og:title"/);
-const blog = await check("/blog", "text/html", /href="\/blog\//);
-const second = await check("/blog?page=2", "text/html", /href="\/blog\//);
-assert.notEqual(blog.match(/href="\/blog\/[^"]+"/)[0], second.match(/href="\/blog\/[^"]+"/)[0]);
-const article = await check("/blog/getting-started-with-astro", "text/html", /Why Astro/);
-assert.match(article, /BlogPosting/);
+assert.match(home, /Jo Example/);
+assert.doesNotMatch(
+  home,
+  /Alex Mercer|portfolio.sqlite|Introduce yourself|unconfigured/,
+);
+for (const path of ["/projects", "/blog", "/resume", "/projects/queue"])
+  assert.ok(home.includes('href="' + path + '"'), path);
+const projects = await check("/projects", "text/html", /Garden Clock/);
+assert.match(projects, /Orchard Queue/);
+for (const query of [
+  "search=offline",
+  "category=Backend",
+  "technology=SQLite",
+  "search=orchard&category=Backend&technology=Python",
+]) {
+  const result = await check(
+    "/projects?" + query,
+    "text/html",
+    /Orchard Queue/,
+  );
+  assert.doesNotMatch(result, /Garden Clock/);
+}
+await check(
+  "/projects?search=clock&category=Backend",
+  "text/html",
+  /No matching projects/,
+);
+const detail = await check(
+  "/projects/queue",
+  "text/html",
+  /Recovery after interruption/,
+);
+for (const label of ["GitHub", "GitLab", "PyPI", "Documentation"])
+  assert.ok(detail.includes(label));
+await check("/projects/clock", "text/html", /greenhouse/);
+await check("/blog", "text/html", /href="\/blog\/retries"/);
+await check("/blog/retries", "text/html", /Idempotence/);
+await check("/resume", "text/html", /Example Workshop/);
 await check("/favicon.svg", "image/svg+xml", /<svg/);
 await check(home.match(/href="([^"]+\.css)"/)[1], "text/css", /\{/);
-await check("/sitemap-index.xml", "application/xml", /sitemapindex/);
-await check("/missing-phase-one", "text/html", /Page Not Found/, 404);
+await check("/sitemap.xml", "application/xml", /projects\/queue/);
+for (const path of [
+  "/missing",
+  "/projects/retries",
+  "/blog/queue",
+  "/blog/getting-started-with-astro",
+])
+  await check(path, "text/html", /Page Not Found/, 404);
