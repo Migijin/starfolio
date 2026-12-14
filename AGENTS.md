@@ -29,7 +29,7 @@ The portfolio must remain useful when AI inference is unavailable.
 - SQLite for runtime persistence.
 - YAML configuration with Markdown knowledge documents.
 - Backend CLI for administration.
-- Optional private read-only MCP integration.
+- Planned private A2A peer named `portfolio` for personal Migi.
 - Native systemd deployment on Linux ARM64.
 
 No required Salt, MooseFS, Docker, or Authentik dependency.
@@ -53,7 +53,9 @@ versioned. Do not copy its contents into this repository.
 
 ## Configuration
 
-The application consumes one external portfolio.yaml file.
+The application consumes one declarative external portfolio.yaml file.
+Keep it suitable for future deployment by Salt without requiring Salt
+for validation or operation.
 
 Implement a validated, versioned configuration schema.
 
@@ -119,8 +121,12 @@ Support configuration validation, profile inspection,
 invitation lifecycle management, conversation inspection,
 search and aggregate usage reporting.
 
-Administrative MCP access must be optional, private,
-authenticated, read-only and independently authorized.
+Keep the planned A2A peer `portfolio` disabled by default, private,
+authenticated and independently authorized. Personal Migi may use it
+only through read-only local application capabilities for conversation
+analysis, engagement statistics, knowledge gap identification and
+approved knowledge inspection. Deny visitor-facing agents access.
+Inspect the installed OpenClaw runtime before defining runtime settings.
 
 ## Deployment
 

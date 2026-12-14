@@ -61,18 +61,19 @@
 - Retention and deletion.
 - Administrative conversation CLI.
 
-## Phase 7 — Private administrative integration
+## Phase 7 — Private A2A portfolio agent
 
-- Read-only MCP interface.
-- Conversation search and authorized transcript retrieval.
-- Aggregate engagement reporting.
-- Knowledge gap identification.
-- Isolation from visitor-facing agents.
+- Inspect the installed OpenClaw runtime before specifying integration settings.
+- Provide personal Migi with a private A2A peer named `portfolio`, disabled by default.
+- Expose read-only local application capabilities for authorized conversation analysis,
+  engagement statistics, knowledge gap identification and approved knowledge inspection.
+- Authenticate and authorize the peer independently and deny visitor-facing agents access.
 
 ## Phase 8 — Production deployment
 
 - Dedicated unprivileged service identities.
 - Reproducible systemd deployment.
+- Deploy declarative portfolio.yaml through Salt while keeping application operation independent of Salt.
 - Restricted runtime filesystem permissions.
 - Health checks and bounded logging.
 - Backup and recovery procedures.

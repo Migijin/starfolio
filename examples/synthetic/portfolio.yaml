@@ -1,0 +1,45 @@
+version: 1
+site:
+  owner: Jo Example
+  title: Example Engineer
+  url: https://portfolio.example.org
+  github: https://code.example.org/jo
+  linkedin: https://network.example.org/jo
+storage:
+  database: state/portfolio.sqlite
+openclaw:
+  enabled: false
+  model:
+    id: unconfigured
+    reasoning: minimal
+    capabilities: { reasoning: false, tools: false }
+chat:
+  limits: { contextBytes: 16384, messagesPerDay: 10 }
+profiles:
+  public:
+    kind: public
+    instructions:
+      - Introduce yourself as Migi, an AI guide. Never impersonate the owner.
+      - Acknowledge uncertainty and distinguish facts from interpretation.
+    knowledge: [public/overview.md]
+  professional:
+    kind: professional
+    extends: public
+    limits: { messagesPerDay: 25 }
+    instructions: [Discuss only documented engineering experience.]
+    knowledge: ["professional/*.md", "infrastructure/*.md"]
+  cloudpear:
+    kind: employer
+    extends: professional
+    instructions: [Focus on the Orchard engineering team.]
+    knowledge: ["employers/cloudpear/shared/*.md"]
+  river:
+    kind: interviewer
+    extends: cloudpear
+    knowledge: ["employers/cloudpear/interviewers/river/*.md"]
+  sky:
+    kind: interviewer
+    extends: cloudpear
+    knowledge: ["employers/cloudpear/interviewers/sky/*.md"]
+invitations: { enabled: false }
+a2a: { enabled: false, peer: portfolio }
