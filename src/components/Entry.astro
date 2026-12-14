@@ -50,6 +50,7 @@ const tags =
         e.title
       )}
     </Heading>
+    {e.type === "article" && <p class="text-sm text-muted-foreground">By {Astro.locals.portfolio.owner}</p>}
     {"organization" in e && <p>{e.organization}</p>}
     {e.type === "project" && (
       <p class="text-sm text-muted-foreground">
@@ -66,7 +67,7 @@ const tags =
     </ul>
   )}
   {!card && (
-    <div class="prose max-w-full overflow-x-auto dark:prose-invert">
+    <div class="prose [overflow-wrap:anywhere] max-w-full overflow-x-auto dark:prose-invert">
       <PublicMarkdown body={e.body} />
     </div>
   )}

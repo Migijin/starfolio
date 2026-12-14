@@ -116,3 +116,13 @@ shows how to omit artwork and dates. Filenames supply stable slugs for
 Only featured projects appear on the home page and resume. The catalog
 uses GET parameters search, category and technology. Avoid putting personal
 data into searches because URLs can appear in browser history and logs.
+
+Articles use the site owner as author. The blog sorts newest first with
+undated posts last. The profile and resume show the first three posts.
+
+To publish a PNG, store it under `public/article-assets/<slug>/` next
+to the knowledge documents and reference it in Markdown on its own line with
+`![Directory tree](/article-assets/<slug>/tree.png)`. Use lowercase letters,
+digits and hyphens in the filename stem. Review the entire file including
+image metadata before approval. Only listed PNGs for selected public
+articles are served. Missing files and links return 404.

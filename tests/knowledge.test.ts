@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { presentation } from "../backend/presentation.ts";
+import { articleImages, newestArticles, presentation } from "../backend/presentation.ts";
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -302,4 +302,19 @@ test("invalid public metadata fails both loading paths", (t) => {
   }
   for (const body of ["---\ntype: bio", "---\ntype: bio\ntitle: Test\n---"])
     assert.throws(() => presentation("public/a.md", body));
+});
+
+test("article order and PNG approval", () => {
+  const article = (slug: string, fields: string) =>
+    presentation("public/" + slug + ".md", `---\ntype: article\ntitle: Example\n${fields}\n---\nBody`)!;
+  const entries = [
+    article("guide", ""),
+    article("first", "published: 2020-01-01"),
+    article("last", "published: 2024-01-01"),
+  ];
+  assert.deepEqual(newestArticles(entries).map(e => e.slug), ["last", "first", "guide"]);
+  const body = ["guide/tree.png", "other/tree.png", "guide/../secret.png",
+    "guide/draft.md", "guide/script.svg", "guide/path/file.png"]
+    .map(path => `![Example](/article-assets/${path})`).join("\n");
+  assert.deepEqual(articleImages({ ...entries[0], body }), ["tree.png"]);
 });

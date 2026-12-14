@@ -1,9 +1,8 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import Entry from "@/components/Entry.astro";
-const articles = Astro.locals.portfolio.entries.filter(
-  (e) => e.type === "article",
-);
+import { newestArticles } from "../../../backend/presentation";
+const articles = newestArticles(Astro.locals.portfolio.entries);
 ---
 
 <Layout title="Technical articles">

@@ -82,3 +82,18 @@ export function presentation(source: string, body: string) {
   }
 }
 export type Entry = NonNullable<ReturnType<typeof presentation>>;
+
+export function newestArticles(entries: Entry[]) {
+  return entries
+    .filter((entry) => entry.type === "article")
+    .sort((a, b) => (b.published ?? "").localeCompare(a.published ?? ""));
+}
+
+// Standalone image lines in approved articles explicitly select local PNGs.
+export function articleImages(entry: Entry) {
+  if (entry.type !== "article") return [];
+  const pattern = /^!\[[^\]\n]*\]\(\/article-assets\/([a-z0-9-]+)\/([a-z0-9][a-z0-9-]*\.png)\)$/gm;
+  return Array.from(entry.body.matchAll(pattern))
+    .filter((match) => match[1] === entry.slug)
+    .map((match) => match[2]);
+}
