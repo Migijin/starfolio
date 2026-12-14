@@ -1,4 +1,5 @@
 ---
+import AuthorAvatar from "@/components/AuthorAvatar.astro";
 import PublicMarkdown from "./PublicMarkdown";
 import type { Entry } from "../../backend/presentation";
 interface Props {
@@ -50,7 +51,7 @@ const tags =
         e.title
       )}
     </Heading>
-    {e.type === "article" && <p class="text-sm text-muted-foreground">By {Astro.locals.portfolio.owner}</p>}
+    {e.type === "article" && <p class="flex items-center gap-2 text-sm text-muted-foreground">{mode === "detail" && <AuthorAvatar />}By {Astro.locals.portfolio.owner}</p>}
     {"organization" in e && <p>{e.organization}</p>}
     {e.type === "project" && (
       <p class="text-sm text-muted-foreground">

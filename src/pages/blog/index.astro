@@ -1,4 +1,5 @@
 ---
+import AuthorAvatar from "@/components/AuthorAvatar.astro";
 import Layout from "@/layouts/Layout.astro";
 import Entry from "@/components/Entry.astro";
 import { newestArticles } from "../../../backend/presentation";
@@ -7,7 +8,10 @@ const articles = newestArticles(Astro.locals.portfolio.entries);
 
 <Layout title="Technical articles">
   <main class="space-y-6">
-    <h1 class="text-4xl font-semibold tracking-tighter">Technical articles</h1>
+    <header class="flex items-center gap-4">
+      <AuthorAvatar size="blog" />
+      <h1 class="text-4xl font-semibold tracking-tighter">Technical articles</h1>
+    </header>
     {articles.length ? (
       articles.map((entry) => <Entry {entry} mode="card" />)
     ) : (
