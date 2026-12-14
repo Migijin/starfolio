@@ -1,10 +1,10 @@
 import { defineMiddleware } from "astro:middleware";
+import { securityHeaders } from "./security-headers.mjs";
 
 export const onRequest = defineMiddleware(async (_ctx, next) => {
   const response = await next();
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  for (const [name, value] of Object.entries(securityHeaders)) {
+    response.headers.set(name, value);
+  }
   return response;
 });

@@ -8,7 +8,6 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)](https://ui.shadcn.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/webrating/starfolio)
 
 [**Live Demo**](https://astro-portfolio-template.stackrater.io) · [Report Bug](https://github.com/webrating/starfolio/issues) · [Request Feature](https://github.com/webrating/starfolio/issues)
 
@@ -34,7 +33,7 @@ A developer portfolio template that doesn't make you hunt through twenty compone
 - **Type-safe** - TypeScript throughout, including your resume data
 - **Variable fonts** - swap fonts in seconds via Fontsource
 - **Responsive design** - mobile-first, looks great everywhere
-- **Cloudflare Pages adapter** - pre-configured, swappable for Vercel / Netlify / Node
+- **Standalone Node.js server** with loopback-only startup
 
 ## Three files, one portfolio
 
@@ -50,21 +49,19 @@ A developer portfolio template that doesn't make you hunt through twenty compone
 - [React](https://react.dev) - interactive islands
 - [Tailwind CSS v4](https://tailwindcss.com) - styling
 - [shadcn/ui](https://ui.shadcn.com) - UI components
-- [Cloudflare Pages](https://pages.cloudflare.com) - deployment adapter (swappable)
+- @astrojs/node - standalone deployment adapter
 - [pnpm](https://pnpm.io) - package manager
 
 ## Quick start
 
-**Prerequisites:** Node.js >= 22.12.0, pnpm
+Use Node.js 24.24.0 and pnpm 10.34.10 from the repository root.
 
 ```bash
-git clone https://github.com/webrating/starfolio
-cd starfolio
-pnpm install
+pnpm install --frozen-lockfile --strict-peer-dependencies
 pnpm dev
 ```
 
-Open <http://localhost:4321>.
+Open <http://127.0.0.1:4321>. Stop development with Ctrl+C before starting production.
 
 ## Customizing your portfolio
 
@@ -161,18 +158,30 @@ You need both a sans and a mono font. The mono font (`--font-mono`) is used for 
 
 | Command | Action |
 | --- | --- |
-| `pnpm install` | Install dependencies |
-| `pnpm dev` | Start dev server at `localhost:4321` |
-| `pnpm build` | Build for production |
-| `pnpm preview` | Preview production build locally |
+| `pnpm install --frozen-lockfile --strict-peer-dependencies` | Install locked dependencies and validate peers |
+| `pnpm dev` | Start development on loopback |
+| `pnpm check` | Check Astro and TypeScript |
+| `pnpm build` | Build the standalone server and client assets |
+| `pnpm start` | Serve the production build on loopback |
+| `pnpm test:production` | Smoke-test the running production server with the sample content |
 
-## Deployment
+## Self-hosting on Linux ARM64
 
-Pre-configured for **Cloudflare Workers or Pages** via `@astrojs/cloudflare`. Run `pnpm build` and deploy the `dist/` folder.
+After installation, run `pnpm check`, then `pnpm build`, then `pnpm start`.
+Run `pnpm test:production` in a second terminal. Stop with Ctrl+C.
+Rebuild and restart after changing content or code.
 
-To use a different host, swap the adapter in `astro.config.mjs` - see [Astro adapters](https://docs.astro.build/en/guides/deploy/).
+Keep the installed dependencies, both halves of `dist/`, `server.mjs` and
+`src/security-headers.mjs` together in the checkout. Use `pnpm start` to bind
+to `127.0.0.1:4321` and apply security headers to every response. Running the
+generated entry directly skips the header hook for static files, including
+the homepage and articles. The blog index renders on demand for pagination.
 
-Starfolio works with any Astro-supported deploy target: **Vercel**, **Netlify**, **Cloudflare Pages**, **GitHub Pages**, **Node**, or static hosting.
+The adapter is pinned to 10.0.6 for Astro 6.2.1. TypeScript 5.9.3 satisfies
+tsconfck's 5.x peer range. pnpm may report skipped esbuild and sharp install
+scripts. The packaged ARM64 binaries worked for the sample build on Debian 13.
+This is a local verification setup. Service isolation, HTTPS and public
+deployment remain outside Phase 1.
 
 ## Project structure
 
