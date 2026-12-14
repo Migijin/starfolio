@@ -1,0 +1,16 @@
+---
+interface Props { size?: "profile" | "blog" | "byline" }
+const { size = "byline" } = Astro.props;
+const { owner, github } = Astro.locals.portfolio;
+const portrait = /^https:\/\/(?:www\.)?github\.com\/akm0d\/?$/i.test(github);
+const styles = {
+  profile: "size-24 md:size-32 text-3xl shadow-lg ring-4 ring-muted",
+  blog: "size-16 text-xl",
+  byline: "size-9 text-xs",
+};
+---
+<span aria-hidden="true" class:list={["grid place-items-center shrink-0 overflow-hidden rounded-full border bg-muted print:hidden", styles[size]]}>
+  {portrait ? (
+    <img src="/avatar.webp" alt="" width="384" height="384" class="size-full object-cover" />
+  ) : owner.split(/\s+/).map((word) => word[0]).join("").slice(0, 3)}
+</span>

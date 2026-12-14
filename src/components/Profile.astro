@@ -1,4 +1,5 @@
 ---
+import AuthorAvatar from "@/components/AuthorAvatar.astro";
 import { newestArticles } from "../../backend/presentation";
 import Entry from "./Entry.astro";
 const { owner, title, github, linkedin, entries } = Astro.locals.portfolio;
@@ -28,16 +29,7 @@ const groups = [
         {!resume && <a href="/resume">Resume</a>}
       </div>
     </div>
-    <span
-      aria-hidden="true"
-      class="grid place-items-center size-24 md:size-32 shrink-0 bg-muted text-3xl border rounded-full shadow-lg ring-4 ring-muted print:hidden"
-    >
-      {owner
-        .split(/\s+/)
-        .map((word) => word[0])
-        .join("")
-        .slice(0, 3)}
-    </span>
+    <AuthorAvatar size="profile" />
   </header>
   {groups.map(([kind, label]) => {
     const items = kind === "article" ? newestArticles(entries).slice(0, 3) : entries.filter(
