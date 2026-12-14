@@ -1,0 +1,25 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Entry from "@/components/Entry.astro";
+const entry = Astro.locals.portfolio.entries.find(
+  (e) => e.type === "project" && e.slug === Astro.params.slug,
+);
+if (!entry) {
+  Astro.response.status = 404;
+  return Astro.rewrite("/404");
+}
+---
+
+<Layout
+  title={entry.title}
+  description={entry.summary ?? entry.body.slice(0, 160)}
+  image={entry.image}
+  article={entry.type === "article"}
+>
+  <main class="space-y-8">
+    <a class="text-sm underline" href="/projects">
+      ← All projects
+    </a>
+    <Entry {entry} mode="detail" />
+  </main>
+</Layout>

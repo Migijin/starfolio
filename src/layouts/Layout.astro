@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { DATA } from "@/data/resume";
+
 import { CONFIG } from "@/data/config";
 import NavbarIsland from "@/components/NavbarIsland";
 import { FlickeringGrid } from "@/components/magicui/flickering-grid";
@@ -9,25 +9,18 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  canonicalURL?: string;
+  article?: boolean;
 }
-
+const { owner, title: role, url } = Astro.locals.portfolio;
 const {
   title,
-  description = DATA.description,
-  image,
-  canonicalURL = Astro.url.href,
+  description = role + " · " + owner,
+  image: ogImage,
+  article,
 } = Astro.props;
-
-const pageTitle = title
-  ? CONFIG.seo.titleTemplate.replace("%s", title).replace("%n", DATA.name)
-  : DATA.name;
-const ogImage = image
-  ? image.startsWith("http")
-    ? image
-    : `${CONFIG.site.url}${image}`
-  : `${CONFIG.site.url}${DATA.ogImage}`;
-
+const canonicalURL = new URL(url);
+canonicalURL.pathname = Astro.url.pathname;
+const pageTitle = title ? title + " | " + owner : owner + " | " + role;
 const { light, dark, radius } = CONFIG.theme;
 const { baseFontSize } = CONFIG.typography;
 ---
@@ -108,12 +101,11 @@ const { baseFontSize } = CONFIG.typography;
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
     <!-- Primary meta -->
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
+    <link rel="canonical" href={canonicalURL.href} />
 
     <!-- Robots -->
     <meta name="robots" content={CONFIG.seo.robots} />
@@ -123,23 +115,26 @@ const { baseFontSize } = CONFIG.typography;
     />
 
     <!-- OpenGraph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:url" content={canonicalURL.href} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:site_name" content={DATA.name} />
+    <meta property="og:site_name" content={owner} />
     <meta property="og:locale" content={CONFIG.site.locale} />
-    <meta property="og:image" content={ogImage} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
 
     <!-- Twitter -->
-    <meta name="twitter:card" content={CONFIG.seo.twitterCard} />
+    <meta
+      name="twitter:card"
+      content={ogImage ? CONFIG.seo.twitterCard : "summary"}
+    />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
   </head>
   <body class="min-h-screen bg-background font-sans antialiased relative">
     <!-- FlickeringGrid header background - matches template exactly -->
-    <div class="absolute inset-0 top-0 left-0 right-0 h-25 overflow-hidden z-0">
+    <div class="print:hidden absolute inset-0 top-0 left-0 right-0 h-25 overflow-hidden z-0">
       <FlickeringGrid
         client:load
         className="h-full w-full"
@@ -153,11 +148,13 @@ const { baseFontSize } = CONFIG.typography;
     </div>
 
     <!-- Main content wrapper - matches template's z-10 container exactly -->
-    <div class="relative z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6">
+    <div class="relative print:py-0 z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6">
       <slot />
     </div>
 
     <!-- Navbar: ThemeProvider + TooltipProvider + Navbar all in one React island -->
-    <NavbarIsland client:load />
+    <nav aria-label="Main" class="print:hidden">
+      <NavbarIsland client:load />
+    </nav>
   </body>
 </html>

@@ -1,6 +1,6 @@
 # Configuration and knowledge
 
-Run from the application checkout with Node 22.12+ and pnpm. The administrative CLI uses Node's TypeScript stripping. Astro never imports this backend. Keep the real YAML and its Markdown tree in a separate private checkout outside the application, build output and web root.
+Run from the application checkout with Node 22.12+ and pnpm. The administrative CLI uses Node's TypeScript stripping. Astro shares the public loader and validators with the CLI. Keep the real YAML and its Markdown tree in a separate private checkout outside the application, build output and web root.
 
 ```sh
 pnpm portfolio config validate --config examples/synthetic/portfolio.yaml
@@ -64,3 +64,55 @@ Review facts, sources, dates and confidentiality before marking a document appro
 Matches sort by filename within each pattern. The first occurrence of a relative path wins. Preview strips approval lines, normalizes CRLF and trims surrounding whitespace. The UTF-8 byte budget includes source labels and separators. Blocks that do not fit are omitted whole and later documents can still fit. Preview reports both lists. Instructions are separate from this document budget.
 
 Use a trusted, stable checkout during validation. Filesystem checks assume no concurrent hostile writers. Approval markers are editorial controls and cannot detect arbitrary secrets embedded in approved prose.
+
+## Public presentation
+
+The website reads the same external file as the CLI through `PORTFOLIO_CONFIG`.
+Treat **all five site values as public**. The header uses owner, title,
+github and linkedin. Canonical links, social metadata and the sitemap use
+the HTTPS origin of url. Review it before any wider deployment.
+
+The server validates YAML and profile relationships, then opens only
+the root public profile's selected Markdown under public/. It does this
+on each page request. No agent context budget truncates the site.
+Missing configuration or invalid selected public content produces a generic
+503. Validate with the CLI for diagnostics. The CLI additionally reads
+and validates the private documents. Use a stable checkout and keep
+the configuration path trusted. The loader must read a selected file to
+check its approval line, so never put private drafts in public/.
+
+An approved file without presentation metadata stays available to agents
+only. To publish it on the website, put a YAML block between exact
+`---` lines immediately after approval, allowing blank lines. A leading
+horizontal rule is therefore reserved. Include one typed record per
+file and nonempty Markdown after the block. Agent preview retains the
+metadata and prose together. Web pages render the prose as GitHub
+Flavored Markdown with raw HTML disabled. Never put secrets in either.
+
+Every type requires a nonempty title. Optional common fields are summary,
+technologies (list of strings), links (list of label and url mappings)
+and image (decorative HTTPS URL, also used for detail social previews).
+Metadata URLs must use HTTPS without embedded credentials. Review external
+images for visitor privacy. Unknown fields, duplicate YAML keys and aliases
+are rejected. Dates use YYYY-MM-DD. A period allows optional start and end
+with end on or after start. Arrange entries through the Phase 2 selection
+order, for example by listing the newest positions first.
+
+| Type and complete example | Additional fields |
+| --- | --- |
+| [bio](../examples/presentation/public/bio.md) | None |
+| [employment](../examples/presentation/public/employment.md) | Required organization, optional period |
+| [education](../examples/presentation/public/education.md) | Required organization, optional period |
+| [project](../examples/presentation/public/queue.md) | Optional period, categories (string list), featured (boolean, defaults to false), status and contribution (strings) |
+| [contribution](../examples/presentation/public/contribution.md) | Optional period |
+| [article](../examples/presentation/public/retries.md) | Optional published date |
+| [skills](../examples/presentation/public/skills.md) | At least one technology in technologies |
+| [links](../examples/presentation/public/links.md) | At least one entry in links |
+
+The [synthetic configuration](../examples/presentation/portfolio.yaml)
+exercises every type. The [minimal project](../examples/presentation/public/clock.md)
+shows how to omit artwork and dates. Filenames supply stable slugs for
+`/projects/<slug>` and `/blog/<slug>`. Renaming a file changes its URL.
+Only featured projects appear on the home page and resume. The catalog
+uses GET parameters search, category and technology. Avoid putting personal
+data into searches because URLs can appear in browser history and logs.

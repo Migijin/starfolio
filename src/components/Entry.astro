@@ -1,0 +1,82 @@
+---
+import PublicMarkdown from "./PublicMarkdown";
+import type { Entry } from "../../backend/presentation";
+interface Props {
+  entry: Entry;
+  mode?: "card" | "detail" | "inline";
+}
+const { entry: e, mode = "inline" } = Astro.props;
+const card = mode === "card";
+const href = e.type === "project" ? "/projects/" + e.slug : "/blog/" + e.slug;
+const Heading = mode === "detail" ? "h1" : card ? "h2" : "h3";
+const date =
+  e.type === "article"
+    ? e.published
+    : "start" in e || "end" in e
+      ? [e.start, e.end].filter(Boolean).join(" – ")
+      : "";
+const tags =
+  e.type === "project" ? [...e.categories, ...e.technologies] : e.technologies;
+---
+
+<article
+  class:list={[
+    "space-y-3 min-w-0",
+    card &&
+      "relative rounded-2xl border bg-card p-5 shadow-sm hover:border-foreground/40 transition-colors",
+  ]}
+>
+  {e.image && (
+    <img
+      class="rounded-xl w-full max-h-72 object-contain print:hidden"
+      loading="lazy"
+      src={e.image}
+      alt=""
+    />
+  )}
+  <header>
+    {date && <p class="text-xs font-mono text-muted-foreground mb-1">{date}</p>}
+    <Heading
+      class:list={[
+        "font-semibold tracking-tight",
+        mode === "detail" ? "text-4xl" : "text-xl",
+      ]}
+    >
+      {card ? (
+        <a class="after:absolute after:inset-0" href={href}>
+          {e.title} ↗
+        </a>
+      ) : (
+        e.title
+      )}
+    </Heading>
+    {"organization" in e && <p>{e.organization}</p>}
+    {e.type === "project" && (
+      <p class="text-sm text-muted-foreground">
+        {[e.contribution, e.status].filter(Boolean).join(" · ")}
+      </p>
+    )}
+  </header>
+  {e.summary && <p class="text-muted-foreground">{e.summary}</p>}
+  {tags.length > 0 && (
+    <ul class="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <li class="border rounded-xl px-3 py-1 text-xs font-medium">{tag}</li>
+      ))}
+    </ul>
+  )}
+  {!card && (
+    <div class="prose max-w-full overflow-x-auto dark:prose-invert">
+      <PublicMarkdown body={e.body} />
+    </div>
+  )}
+  {!card && (
+    <div class="flex flex-wrap gap-4">
+      {e.links.map((link) => (
+        <a class="underline underline-offset-4" href={link.url}>
+          {link.label}
+        </a>
+      ))}
+    </div>
+  )}
+</article>

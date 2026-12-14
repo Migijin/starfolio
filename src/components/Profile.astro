@@ -1,0 +1,85 @@
+---
+import Entry from "./Entry.astro";
+const { owner, title, github, linkedin, entries } = Astro.locals.portfolio;
+const resume = Astro.url.pathname.replace(/\/$/, "") === "/resume";
+const groups = [
+  ["bio", "About"],
+  ["employment", "Experience"],
+  ["education", "Education"],
+  ["skills", "Skills"],
+  ["project", "Featured projects"],
+  ["contribution", "Open source"],
+  ["article", "Technical articles"],
+  ["links", "Professional links"],
+];
+---
+
+<main class="flex flex-col gap-12 print:gap-5">
+  <header class="flex flex-col-reverse sm:flex-row justify-between gap-5">
+    <div class="space-y-2">
+      <h1 class="text-3xl font-semibold tracking-tighter sm:text-4xl lg:text-5xl">
+        {owner}
+      </h1>
+      <p class="text-muted-foreground md:text-lg lg:text-xl">{title}</p>
+      <div class="flex flex-wrap gap-4 text-sm underline underline-offset-4">
+        <a href={github}>GitHub</a>
+        <a href={linkedin}>LinkedIn</a>
+        {!resume && <a href="/resume">Resume</a>}
+      </div>
+    </div>
+    <span
+      aria-hidden="true"
+      class="grid place-items-center size-24 md:size-32 shrink-0 bg-muted text-3xl border rounded-full shadow-lg ring-4 ring-muted print:hidden"
+    >
+      {owner
+        .split(/\s+/)
+        .map((word) => word[0])
+        .join("")
+        .slice(0, 3)}
+    </span>
+  </header>
+  {groups.map(([kind, label]) => {
+    const items = entries.filter(
+      (e) => e.type === kind && (e.type !== "project" || e.featured),
+    );
+    const catalog = kind === "project" || kind === "article";
+    const path = kind === "project" ? "/projects" : "/blog";
+    if (
+      !items.length &&
+      !(
+        kind === "project" &&
+        !resume &&
+        entries.some((e) => e.type === "project")
+      )
+    )
+      return null;
+    return (
+      <section class="space-y-5">
+        <div class="flex justify-between gap-3 items-baseline">
+          <h2 class="text-xl font-bold">{items.length ? label : "Projects"}</h2>
+          {catalog && (
+            <a class="text-sm underline print:hidden" href={path}>
+              View all
+            </a>
+          )}
+        </div>
+        <div
+          class:list={[
+            "grid gap-5",
+            kind === "project" && "sm:grid-cols-2 print:grid-cols-1",
+          ]}
+        >
+          {items.map((entry) => (
+            <div
+              class:list={[
+                kind === "employment" && "milestone relative border-l pl-6",
+              ]}
+            >
+              <Entry {entry} mode={catalog ? "card" : "inline"} />
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</main>

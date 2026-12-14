@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import { presentation } from "../backend/presentation.ts";
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -14,7 +16,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { stringify } from "yaml";
 import { readConfig, resolveProfiles, schema } from "../backend/config.ts";
-import { assemble, load } from "../backend/knowledge.ts";
+import { assemble, load, loadPublic } from "../backend/knowledge.ts";
 
 const example = "examples/synthetic";
 function fixture(t: TestContext) {
@@ -48,7 +50,10 @@ test("private A2A configuration defaults to the disabled portfolio peer", (t) =>
   assert.deepEqual(config.a2a, expected);
   const { a2a, ...base } = config;
   assert.deepEqual(schema.parse(base).a2a, expected);
-  assert.deepEqual(schema.parse({ ...base, a2a: { enabled: false } }).a2a, expected);
+  assert.deepEqual(
+    schema.parse({ ...base, a2a: { enabled: false } }).a2a,
+    expected,
+  );
   for (const change of [
     { mcp: { enabled: false } },
     { a2a: { ...a2a, enabled: true } },
@@ -188,7 +193,7 @@ test("CLI commands, discovery precedence, redaction and failures", (t) => {
       { encoding: "utf8", env: { ...process.env, PORTFOLIO_CONFIG: file } },
     );
     assert.ifError(r.error);
-    assert.equal(r.signal,null,r.stderr);
+    assert.equal(r.signal, null, r.stderr);
     assert.doesNotMatch(r.stdout + r.stderr, /CANARY/);
     return r;
   }
@@ -219,4 +224,82 @@ test("CLI commands, discovery precedence, redaction and failures", (t) => {
   );
   writeFileSync(file, "version: [CANARY");
   assert.equal(cli("config", "validate").status, 1);
+});
+
+test("public rendering only reads YAML and approved public paths", (t) => {
+  const { file, root, p, config } = fixture(t);
+  const reads: string[] = [];
+  const original = fs.readFileSync;
+  t.mock.method(fs, "readFileSync", (...args: Parameters<typeof original>) => {
+    reads.push(String(args[0]));
+    return original(...args);
+  });
+  const site = loadPublic(file);
+  assert.deepEqual(site.entries, []);
+  assert.deepEqual(reads, [join(root, "public/overview.md")]);
+  assert.doesNotMatch(
+    JSON.stringify(site),
+    /instructions|database|cloudpear|model/,
+  );
+  for (const pattern of [
+    "professional/*.md",
+    "infrastructure/*.md",
+    "employers/cloudpear/shared/*.md",
+    "employers/cloudpear/interviewers/river/*.md",
+    "public/../professional/*.md",
+  ]) {
+    p.public.knowledge = [pattern];
+    writeFileSync(file, stringify(config));
+    assert.throws(() => loadPublic(file), /unauthorized/);
+  }
+  symlinkSync(
+    join(root, "professional/experience.md"),
+    join(root, "public/leak.md"),
+  );
+  p.public.knowledge = ["public/leak.md"];
+  writeFileSync(file, stringify(config));
+  assert.throws(() => loadPublic(file), /unsafe/);
+  assert.ok(reads.slice(1).every((path) => path === file));
+});
+test("approved presentation and agent preview share source prose", () => {
+  const file = "examples/presentation/portfolio.yaml";
+  const site = loadPublic(file);
+  assert.equal(new Set(site.entries.map((e) => e.type)).size, 8);
+  const entry = site.entries.find((e) => e.slug === "queue")!;
+  assert.ok(
+    load(file)
+      .knowledge.get("public")!
+      .some((doc) => doc.body.includes(entry.body)),
+  );
+  const minimal = presentation(
+    "public/a.md",
+    "---\ntype: project\ntitle: Minimal\n---\nBody",
+  );
+  assert.equal(minimal?.image, undefined);
+  assert.deepEqual(minimal?.technologies, []);
+});
+test("invalid public metadata fails both loading paths", (t) => {
+  const { root, file, run } = fixture(t);
+  for (const extra of [
+    "featured: yes",
+    "image: javascript:alert(1)",
+    "links: [{label: bad, url: http://example.org}]",
+    "start: 2025-02-30",
+    "start: 2025-01-01\nend: 2024-01-01",
+    "title: duplicate",
+    "unexpected: true",
+    "categories: [",
+    "type: unknown",
+  ]) {
+    writeFileSync(
+      join(root, "public/overview.md"),
+      "<!-- audience: public -->\n---\ntype: project\ntitle: Test\n" +
+        extra +
+        "\n---\nBody",
+    );
+    assert.throws(run, /invalid presentation/);
+    assert.throws(() => loadPublic(file), /invalid presentation/);
+  }
+  for (const body of ["---\ntype: bio", "---\ntype: bio\ntitle: Test\n---"])
+    assert.throws(() => presentation("public/a.md", body));
 });

@@ -235,3 +235,29 @@
     @apply border-b-0;
   }
 }
+main { overflow-wrap: anywhere; }
+.milestone::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: .35rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--foreground);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  main > * { animation: reveal .4s ease-out backwards; }
+  main > section { animation-delay: .16s; }
+  main > section:nth-child(n+3) { animation-delay: .24s; }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(-6px); filter: blur(6px); }
+}
+@media print {
+  html { font-size: 10pt !important; }
+  body, main * { background: white !important; color: black !important; box-shadow: none !important; }
+  article { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  main a[href^="https"]::after { content: " (" attr(href) ")"; }
+}
