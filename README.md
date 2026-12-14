@@ -160,6 +160,7 @@ You need both a sans and a mono font. The mono font (`--font-mono`) is used for 
 | --- | --- |
 | `pnpm install --frozen-lockfile --strict-peer-dependencies` | Install locked dependencies and validate peers |
 | `pnpm dev` | Start development on loopback |
+| `pnpm portfolio` | [Validate configuration and inspect knowledge](docs/KNOWLEDGE.md) |
 | `pnpm check` | Check Astro and TypeScript |
 | `pnpm build` | Build the standalone server and client assets |
 | `pnpm start` | Serve the production build on loopback |
