@@ -7,6 +7,8 @@ interface Props {
   mode?: "card" | "detail" | "inline";
 }
 const { entry: e, mode = "inline" } = Astro.props;
+const duplicateBioTitle =
+  mode === "inline" && e.type === "bio" && e.title.trim() === Astro.locals.portfolio.owner.trim();
 const card = mode === "card";
 const href = e.type === "project" ? "/projects/" + e.slug : "/blog/" + e.slug;
 const Heading = mode === "detail" ? "h1" : card ? "h2" : "h3";
@@ -35,30 +37,32 @@ const tags =
       alt=""
     />
   )}
-  <header>
-    {date && <p class="text-xs font-mono text-muted-foreground mb-1">{date}</p>}
-    <Heading
-      class:list={[
-        "font-semibold tracking-tight",
-        mode === "detail" ? "text-4xl" : "text-xl",
-      ]}
-    >
-      {card ? (
-        <a class="after:absolute after:inset-0" href={href}>
-          {e.title} ↗
-        </a>
-      ) : (
-        e.title
+  {!duplicateBioTitle && (
+    <header>
+      {date && <p class="text-xs font-mono text-muted-foreground mb-1">{date}</p>}
+      <Heading
+        class:list={[
+          "font-semibold tracking-tight",
+          mode === "detail" ? "text-4xl" : "text-xl",
+        ]}
+      >
+        {card ? (
+          <a class="after:absolute after:inset-0" href={href}>
+            {e.title} ↗
+          </a>
+        ) : (
+          e.title
+        )}
+      </Heading>
+      {e.type === "article" && <p class="flex items-center gap-2 text-sm text-muted-foreground">{mode === "detail" && <AuthorAvatar />}By {Astro.locals.portfolio.owner}</p>}
+      {"organization" in e && <p>{e.organization}</p>}
+      {e.type === "project" && (
+        <p class="text-sm text-muted-foreground">
+          {[e.contribution, e.status].filter(Boolean).join(" · ")}
+        </p>
       )}
-    </Heading>
-    {e.type === "article" && <p class="flex items-center gap-2 text-sm text-muted-foreground">{mode === "detail" && <AuthorAvatar />}By {Astro.locals.portfolio.owner}</p>}
-    {"organization" in e && <p>{e.organization}</p>}
-    {e.type === "project" && (
-      <p class="text-sm text-muted-foreground">
-        {[e.contribution, e.status].filter(Boolean).join(" · ")}
-      </p>
-    )}
-  </header>
+    </header>
+  )}
   {e.summary && <p class="text-muted-foreground">{e.summary}</p>}
   {tags.length > 0 && (
     <ul class="flex flex-wrap gap-2">
