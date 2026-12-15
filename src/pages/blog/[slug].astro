@@ -12,6 +12,7 @@ if (!entry) {
 
 <Layout
   title={entry.title}
+  slug={entry.slug}
   description={entry.summary ?? entry.body.slice(0, 160)}
   image={entry.image}
   article={entry.type === "article"}

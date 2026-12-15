@@ -3,6 +3,7 @@ import "../styles/global.css";
 
 import { CONFIG } from "@/data/config";
 import NavbarIsland from "@/components/NavbarIsland";
+import Migi from "@/components/chat/Migi";
 import { FlickeringGrid } from "@/components/magicui/flickering-grid";
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
   description?: string;
   image?: string;
   article?: boolean;
+  slug?: string;
 }
 const { owner, title: role, url } = Astro.locals.portfolio;
 const {
@@ -156,5 +158,13 @@ const { baseFontSize } = CONFIG.typography;
     <nav aria-label="Main" class="print:hidden">
       <NavbarIsland client:load />
     </nav>
+    <Migi
+      client:load
+      page={{
+        title: title ?? owner,
+        slug: Astro.props.slug,
+        kind: Astro.props.slug ? (article ? "article" : "project") : "overview",
+      }}
+    />
   </body>
 </html>
